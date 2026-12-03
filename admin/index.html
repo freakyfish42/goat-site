@@ -54,6 +54,13 @@
   #status { font-size: 14px; }
   .ok { color: var(--ok); } .err { color: var(--danger); }
   .hint { color: var(--muted); font-size: 13px; }
+  #login { max-width: 360px; margin: 60px auto; }
+  #login h2 { margin: 0 0 6px; font-size: 18px; }
+  #login input { margin: 10px 0; }
+  #login button { width: 100%; }
+  #loginMsg { min-height: 20px; margin: 8px 0 0; font-size: 14px; }
+  body:not(.in) .layout, body:not(.in) #logoutBtn { display: none; }
+  body.in #login { display: none; }
 </style>
 </head>
 <body>
@@ -61,7 +68,16 @@
   <h1>Goat admin</h1>
   <span class="hint" id="who"></span>
   <a class="back" href="../">← Back to the site</a>
+  <button class="secondary" id="logoutBtn" type="button">Log out</button>
 </header>
+
+<form id="login" class="panel">
+  <h2 id="loginTitle">Log in</h2>
+  <p class="hint" id="loginHint">Checking...</p>
+  <input type="password" id="pw" autocomplete="current-password" required>
+  <button class="primary" type="submit" id="loginBtn">Log in</button>
+  <p id="loginMsg" class="err"></p>
+</form>
 
 <div class="layout">
   <aside class="panel">
@@ -401,6 +417,58 @@ function stripEmpty(g) {
   return out;
 }
 
+async function checkLogin() {
+  let st;
+  try {
+    st = await (await fetch("/api/login", { cache: "no-store" })).json();
+  } catch {
+    $("loginHint").textContent = "Could not reach the server.";
+    return;
+  }
+  if (st.signedIn) return enter();
+  if (st.passwordSet) {
+    $("loginTitle").textContent = "Log in";
+    $("loginHint").textContent = "Enter the admin password.";
+  } else {
+    $("loginTitle").textContent = "Choose the admin password";
+    $("loginHint").textContent = "No password is set yet. What you type now becomes the permanent admin password (at least 8 characters).";
+    $("pw").autocomplete = "new-password";
+    $("loginBtn").textContent = "Set password and log in";
+  }
+  $("pw").focus();
+}
+
+$("login").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("loginBtn").disabled = true;
+  $("loginMsg").textContent = "";
+  try {
+    const res = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: $("pw").value }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Login failed (${res.status})`);
+    $("pw").value = "";
+    enter();
+  } catch (err) {
+    $("loginMsg").textContent = err.message;
+  } finally {
+    $("loginBtn").disabled = false;
+  }
+});
+
+$("logoutBtn").onclick = async () => {
+  await fetch("/api/login", { method: "DELETE" }).catch(() => {});
+  location.reload();
+};
+
+function enter() {
+  document.body.classList.add("in");
+  load();
+}
+
 async function load() {
   try {
     const res = await fetch("../data/goats.json", { cache: "no-store" });
@@ -412,7 +480,7 @@ async function load() {
   if (goats.length) select(goats[0].id);
   else startNew();
 }
-load();
+checkLogin();
 </script>
 </body>
 </html>

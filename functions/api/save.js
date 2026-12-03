@@ -4,11 +4,12 @@
 //
 // Required Pages environment variables (set in the Cloudflare dashboard):
 //   GITHUB_TOKEN  - fine-grained token, Contents: read & write, only on this repo
-//   GITHUB_REPO   - e.g. "freakyfish42/goat-site"
+//   GITHUB_REPO   - optional, defaults to "freakyfish42/goat-site"
 //   GITHUB_BRANCH - optional, defaults to "main"
 //
-// Access to /admin and /api/* is restricted by Cloudflare Access. This function
-// also refuses requests that do not carry the Access identity header.
+// Only signed-in admins (password login, see functions/_auth.js) may save.
+
+import { isSignedIn } from "../_auth.js";
 
 const MAX_PHOTO_CHARS = 6 * 1024 * 1024; // base64 characters
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,40}$/;
@@ -16,6 +17,8 @@ const PHOTO_FILE_PATTERN = /^[a-z0-9][a-z0-9-]{0,40}\.webp$/;
 const MAX_PHOTOS_PER_SAVE = 8;
 const SEXES = ["doe", "buck"];
 const STATUSES = ["herd", "passed"];
+
+const DEFAULT_REPO = "freakyfish42/goat-site";
 
 function json(status, body) {
   return new Response(JSON.stringify(body), {
@@ -73,12 +76,13 @@ async function gh(env, path, options = {}) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!request.headers.get("Cf-Access-Authenticated-User-Email")) {
-    return json(403, { error: "Not signed in through Cloudflare Access." });
+  if (!(await isSignedIn(request, env))) {
+    return json(401, { error: "Not signed in. Reload the page and log in." });
   }
-  if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) {
-    return json(500, { error: "Server is missing GITHUB_TOKEN or GITHUB_REPO." });
+  if (!env.GITHUB_TOKEN) {
+    return json(500, { error: "Server is missing GITHUB_TOKEN." });
   }
+  env = { ...env, GITHUB_REPO: env.GITHUB_REPO || DEFAULT_REPO };
 
   let body;
   try {
@@ -105,7 +109,6 @@ export async function onRequestPost({ request, env }) {
   }
 
   const branch = env.GITHUB_BRANCH || "main";
-  const user = request.headers.get("Cf-Access-Authenticated-User-Email");
 
   try {
     // 1. Current head of the branch
@@ -139,7 +142,7 @@ export async function onRequestPost({ request, env }) {
     });
 
     // 4. Commit and move the branch forward
-    const message = `Update goats${uploads.length ? ` (photos: ${uploads.map((u) => u.file).join(", ")})` : ""} via admin by ${user}`;
+    const message = `Update goats${uploads.length ? ` (photos: ${uploads.map((u) => u.file).join(", ")})` : ""} via admin`;
     const commit = await gh(env, "/git/commits", {
       method: "POST",
       body: JSON.stringify({ message, tree: tree.sha, parents: [parentSha] }),
