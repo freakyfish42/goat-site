@@ -117,13 +117,15 @@
     "id": "lucifer",
     "name": "Lucifer",
     "sex": "buck",
+    "status": "herd",
     "born": "2026-04-14",
     "ear": "6001",
-    "status": "herd",
-    "color": "#b45309",
     "sire": "alonso",
     "dam": "lola",
-    "bio": "The bottle baby who screamed for 24 hours straight. Thinks of people as his mom and will headbutt anyone in his way. Kept as a pet, to be castrated at three months."
+    "bio": "The bottle baby who screamed for 24 hours straight. Thinks of people as his mom and will headbutt anyone in his way. Kept as a pet, he was castrated at three months.",
+    "photos": [
+      "lucifer.webp"
+    ]
   },
   {
     "id": "celina",
