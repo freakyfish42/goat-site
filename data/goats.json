@@ -103,13 +103,15 @@
     "id": "bonita",
     "name": "Bonita",
     "sex": "doe",
+    "status": "herd",
     "born": "2023-03-01",
     "ear": "3001",
-    "status": "herd",
-    "color": "#7a4a22",
     "sire": null,
     "dam": "lola",
-    "bio": "First goat born on the farm. Friendly and loves being petted, but not a great mom. Has survived listeria twice."
+    "bio": "First goat born on the farm. Friendly and loves being petted, but not a great mom. However, she still tries her best! She has survived listeria twice, making Bonita a strong girl.",
+    "photos": [
+      "bonita.webp"
+    ]
   },
   {
     "id": "lucifer",
