@@ -15,6 +15,7 @@ const MAX_PHOTO_CHARS = 6 * 1024 * 1024; // base64 characters
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,40}$/;
 const PHOTO_FILE_PATTERN = /^[a-z0-9][a-z0-9-]{0,40}\.webp$/;
 const MAX_PHOTOS_PER_SAVE = 8;
+const MAX_CAPTION = 200;
 const SEXES = ["doe", "buck"];
 const STATUSES = ["herd", "passed"];
 
@@ -40,6 +41,13 @@ function validate(goats) {
     if (g.photos !== undefined) {
       if (!Array.isArray(g.photos) || g.photos.some((f) => typeof f !== "string" || !PHOTO_FILE_PATTERN.test(f))) {
         return `Invalid photos for ${g.id}`;
+      }
+    }
+    if (g.captions !== undefined) {
+      if (!g.captions || typeof g.captions !== "object" || Array.isArray(g.captions)) return `Invalid captions for ${g.id}`;
+      for (const [file, text] of Object.entries(g.captions)) {
+        if (!Array.isArray(g.photos) || !g.photos.includes(file)) return `Caption for unknown photo ${file} on ${g.id}`;
+        if (typeof text !== "string" || text.length > MAX_CAPTION) return `Caption too long for ${file}`;
       }
     }
   }

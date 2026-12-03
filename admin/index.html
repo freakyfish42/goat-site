@@ -43,6 +43,7 @@
   .photos figure { margin: 0; width: 120px; }
   .photos img { display: block; width: 120px; height: 120px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); }
   .photos .main { font-size: 12px; color: var(--accent); margin: 2px 0 0; min-height: 18px; }
+  .photos .cap { margin-top: 4px; padding: 4px 6px; font-size: 12px; }
   .pbtns { display: flex; justify-content: space-between; gap: 4px; margin-top: 2px; }
   .pbtns button { font: inherit; font-size: 13px; padding: 2px 8px; background: none; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
   .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
@@ -132,7 +133,7 @@
           <textarea id="bio"></textarea>
         </div>
         <div class="full">
-          <label>Photos (the first one is the main photo)</label>
+          <label>Photos (the first one is the main photo; captions show under the photo on the site)</label>
           <div id="photos" class="photos"></div>
           <input type="file" id="file" accept="image/*" multiple>
           <p class="hint" id="photoNote">Photos are resized and saved as WebP.</p>
@@ -209,7 +210,8 @@ function fillForm(g) {
   $("origin").checked = !!g.origin;
   // Goats saved before multiple photos existed have no photos list: their photo is photos/<id>.webp
   const files = isNew ? [] : (Array.isArray(g.photos) ? g.photos : [`${g.id}.webp`]);
-  photoList = files.map((f) => ({ file: f, src: `../photos/${f}?v=${Date.now()}`, base64: null }));
+  const caps = (!isNew && g.captions) || {};
+  photoList = files.map((f) => ({ file: f, src: `../photos/${f}?v=${Date.now()}`, base64: null, caption: caps[f] || "" }));
   renderPhotos();
   $("file").value = "";
   $("photoNote").textContent = "Photos are resized and saved as WebP.";
@@ -236,7 +238,13 @@ function renderPhotos() {
       photoButton("✕", "Remove", () => removePhoto(p)),
       photoButton("▶", "Move later", () => movePhoto(p, 1)),
     );
-    fig.append(img, main, bar);
+    const cap = document.createElement("input");
+    cap.className = "cap";
+    cap.placeholder = "Caption (optional)";
+    cap.maxLength = 200;
+    cap.value = p.caption || "";
+    cap.oninput = () => { p.caption = cap.value; };
+    fig.append(img, main, bar, cap);
     box.appendChild(fig);
   });
 }
@@ -324,7 +332,7 @@ $("file").addEventListener("change", async () => {
   try {
     for (const file of files) {
       const out = await imageToWebp(file);
-      photoList.push({ file: null, src: out.dataUrl, base64: out.base64 });
+      photoList.push({ file: null, src: out.dataUrl, base64: out.base64, caption: "" });
     }
     renderPhotos();
     $("photoNote").textContent = `${files.length} new photo(s) added (saved when you press Save).`;
@@ -378,6 +386,9 @@ $("form").addEventListener("submit", async (e) => {
     uploads.push({ file: name, base64: p.base64 });
     return name;
   });
+  const captions = {};
+  photoList.forEach((p, i) => { const c = (p.caption || "").trim(); if (c) captions[g.photos[i]] = c; });
+  if (Object.keys(captions).length) g.captions = captions;
 
   const payload = { goats: next.map(stripEmpty) };
   if (uploads.length) payload.photos = uploads;

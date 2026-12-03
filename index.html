@@ -222,6 +222,43 @@
   .profile .thumb { width: 56px; height: 56px; padding: 0; border: 2px solid var(--line); border-radius: 8px; overflow: hidden; background: none; cursor: pointer; }
   .profile .thumb.on, .profile .thumb:hover { border-color: var(--accent); }
   .profile .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* Photo viewer in the profile: arrows, counter, swipe, tap for full screen */
+  .profile .viewer { position: relative; touch-action: pan-y; }
+  .profile .viewer img.photo { cursor: zoom-in; }
+  .pnav {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 1;
+    width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(0, 0, 0, .45); color: #fff; font-size: 1.4rem; line-height: 1;
+  }
+  .pnav:hover { background: rgba(0, 0, 0, .7); }
+  .pnav.prev { left: 6px; } .pnav.next { right: 6px; }
+  .pcount {
+    position: absolute; right: 8px; bottom: 8px; padding: 2px 8px; border-radius: 10px;
+    background: rgba(0, 0, 0, .5); color: #fff; font-size: .8rem;
+  }
+  .profile .caption { text-align: center; color: var(--muted); font-style: italic; margin: 8px 0 0; }
+  .profile .caption:empty { display: none; }
+  .profile .thumbs { overflow-x: auto; flex-wrap: nowrap; justify-content: flex-start; padding-bottom: 4px; }
+  .profile .thumbs.few { justify-content: center; }
+  .profile .thumb { flex: none; }
+  /* Full-screen photo */
+  dialog#lb {
+    width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0;
+    border: 0; border-radius: 0; background: #000; color: #fff; touch-action: pan-y;
+  }
+  dialog#lb::backdrop { background: #000; }
+  #lb .stage { position: absolute; inset: 0 0 56px; display: flex; align-items: center; justify-content: center; }
+  #lb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  #lb .pnav { width: 48px; height: 48px; font-size: 1.8rem; }
+  #lb .lbclose {
+    position: absolute; top: 10px; right: 12px; z-index: 2; border: 0; cursor: pointer;
+    background: rgba(255, 255, 255, .15); color: #fff; width: 42px; height: 42px; border-radius: 50%; font-size: 1.3rem;
+  }
+  #lb .lbfoot {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 56px; padding: 0 16px;
+    display: flex; align-items: center; justify-content: center; gap: 14px; text-align: center;
+  }
+  #lb .lbfoot span { opacity: .7; font-size: .85rem; white-space: nowrap; }
   .link { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
 
   @media (max-width: 600px) {
@@ -297,6 +334,15 @@
 </main>
 
 <dialog id="dlg"><div class="profile" id="profile"></div></dialog>
+<dialog id="lb">
+  <button class="lbclose" data-lbclose>✕</button>
+  <div class="stage swipe">
+    <img id="lbImg" alt="">
+  </div>
+  <button class="pnav prev" data-step="-1">‹</button>
+  <button class="pnav next" data-step="1">›</button>
+  <div class="lbfoot"><p id="lbCap"></p><span id="lbCount"></span></div>
+</dialog>
 
 <script>
 /* ------------------------------------------------------------------
@@ -315,6 +361,7 @@ const T = {
     hero: "Goat of the day",
     seeProfile: n => `See ${n}'s profile`,
     openProfile: "Open profile",
+    prevPhoto: "Previous photo", nextPhoto: "Next photo", bigPhoto: "Show full screen",
     herdH: "The herd", herdSub: "Click a goat to open its profile. Goats who have passed are grayed out at the bottom.",
     inMemoriam: "In memoriam",
     treeH: "Family tree",
@@ -348,6 +395,7 @@ const T = {
     hero: "Dagens geit",
     seeProfile: n => `Se profilen til ${n}`,
     openProfile: "Åpne profil",
+    prevPhoto: "Forrige bilde", nextPhoto: "Neste bilde", bigPhoto: "Vis i fullskjerm",
     herdH: "Flokken", herdSub: "Klikk på en geit for å åpne profilen. Geiter som ikke lenger er med oss, vises i grått nederst.",
     inMemoriam: "Til minne",
     treeH: "Slektstre",
@@ -487,15 +535,15 @@ function photosOf(g) {
 function goatPic(g) {
   const files = photosOf(g);
   if (!files.length) return goatSVG(g);
-  return `<img class="goat photo" src="photos/${files[0]}" alt="${g.name}" onerror="fallbackGoat(this,'${g.id}')">`;
+  return `<img class="goat photo" src="photos/${files[0]}" alt="${g.name}" loading="lazy" decoding="async" onerror="fallbackGoat(this,'${g.id}')">`;
 }
 /* Thumbnails under the main photo in the profile, only when there is more than one */
 function photoThumbs(g) {
   const files = photosOf(g);
   if (files.length < 2) return "";
-  return `<div class="thumbs">${files.map((f, i) =>
-    `<button class="thumb${i ? "" : " on"}" data-photo="${f}" aria-label="${g.name} ${i + 1}">` +
-    `<img src="photos/${f}" alt="" onerror="this.parentNode.remove()"></button>`).join("")}</div>`;
+  return `<div class="thumbs${files.length <= 6 ? " few" : ""}">${files.map((f, i) =>
+    `<button class="thumb${i ? "" : " on"}" data-idx="${i}" aria-label="${g.name} ${i + 1}">` +
+    `<img src="photos/${f}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>`;
 }
 function fallbackGoat(img, id) {
   img.outerHTML = goatSVG(byId[id]);
@@ -575,7 +623,8 @@ function openProfile(id) {
   const living = alive(g);
   $("profile").innerHTML = `
     <button class="close" data-close aria-label="${t("close")}">✕</button>
-    <div class="pic ${living ? "" : "dimmed"}">${goatPic(g)}</div>
+    <div class="pic viewer swipe ${living ? "" : "dimmed"}">${goatPic(g)}${photoArrows(g)}</div>
+    <p class="caption" id="pcap"></p>
     ${photoThumbs(g)}
     <h3>${g.name}</h3>
     <p class="meta">${sexText(g)}${g.ear ? " · " + t("earTag") + " " + g.ear : ""}
@@ -588,23 +637,87 @@ function openProfile(id) {
       <dt>${t("mother")}</dt><dd>${mother ? link(mother) : unknownParent(g)}</dd>
       <dt>${t("kids")}</dt><dd>${kids.length ? kids.map(link).join(", ") : t("none")}</dd>
     </dl>`;
+  viewer = { g, files: photosOf(g), i: 0 };
+  showPhoto(0);
   if (!$("dlg").open) $("dlg").showModal();
 }
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-goat]");
   if (el) openProfile(el.dataset.goat);
 });
+/* ---------- photo viewer ----------
+   The profile shows one photo at a time. Arrows, thumbnails, swiping and the
+   keyboard arrow keys move between photos; tapping the photo opens it full screen. */
+let viewer = null;   // { g, files, i } for the open profile
+function photoArrows(g) {
+  const n = photosOf(g).length;
+  if (n < 2) return "";
+  return `<button class="pnav prev" data-step="-1" aria-label="${t("prevPhoto")}">‹</button>` +
+         `<button class="pnav next" data-step="1" aria-label="${t("nextPhoto")}">›</button>` +
+         `<span class="pcount" id="pcount"></span>`;
+}
+function showPhoto(i) {
+  if (!viewer) return;
+  const n = viewer.files.length;
+  if (!n) return;
+  viewer.i = (i + n) % n;
+  const f = viewer.files[viewer.i];
+  const caption = (viewer.g.captions && viewer.g.captions[f]) || "";
+  const count = `${viewer.i + 1} / ${n}`;
+  const main = document.querySelector("#profile .pic img.photo");
+  if (main) {
+    main.src = "photos/" + f;
+    main.title = t("bigPhoto");
+  }
+  if ($("pcap")) $("pcap").textContent = caption;
+  if ($("pcount")) $("pcount").textContent = count;
+  document.querySelectorAll("#profile .thumb").forEach(b => {
+    const on = +b.dataset.idx === viewer.i;
+    b.classList.toggle("on", on);
+    if (on) b.scrollIntoView({ block: "nearest", inline: "nearest" });
+  });
+  $("lbImg").src = "photos/" + f;
+  $("lbImg").alt = viewer.g.name;
+  $("lbCap").textContent = caption;
+  $("lbCount").textContent = n > 1 ? count : "";
+  $("lb").querySelectorAll(".pnav").forEach(b => { b.hidden = n < 2; });
+  // Fetch the next photo in the background so it is ready when the visitor moves on
+  if (n > 1) new Image().src = "photos/" + viewer.files[(viewer.i + 1) % n];
+}
 document.addEventListener("click", e => {
-  const thumb = e.target.closest("[data-photo]");
-  if (!thumb) return;
-  const main = document.querySelector("#profile .pic img");
-  if (main) main.src = "photos/" + thumb.dataset.photo;
-  document.querySelectorAll("#profile .thumb").forEach(b => b.classList.toggle("on", b === thumb));
+  const thumb = e.target.closest("[data-idx]");
+  if (thumb) return showPhoto(+thumb.dataset.idx);
+  const step = e.target.closest("[data-step]");
+  if (step && viewer) return showPhoto(viewer.i + +step.dataset.step);
+  if (e.target.matches("#profile .viewer img.photo")) {
+    showPhoto(viewer.i);
+    $("lb").showModal();
+    return;
+  }
+  if (e.target.closest("[data-lbclose]") || e.target === $("lb") || e.target.matches("#lb .stage")) $("lb").close();
+});
+document.addEventListener("keydown", e => {
+  if (!viewer || !$("dlg").open || viewer.files.length < 2) return;
+  if (e.key === "ArrowLeft") showPhoto(viewer.i - 1);
+  if (e.key === "ArrowRight") showPhoto(viewer.i + 1);
+});
+// Swipe left/right on the photo (profile or full screen)
+let swipeStart = null;
+document.addEventListener("touchstart", e => {
+  swipeStart = viewer && e.touches.length === 1 && e.target.closest(".swipe")
+    ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+}, { passive: true });
+document.addEventListener("touchend", e => {
+  if (!swipeStart) return;
+  const dx = e.changedTouches[0].clientX - swipeStart.x;
+  const dy = e.changedTouches[0].clientY - swipeStart.y;
+  swipeStart = null;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) showPhoto(viewer.i + (dx < 0 ? 1 : -1));
 });
 $("dlg").addEventListener("click", e => {
   if (e.target === $("dlg") || e.target.closest("[data-close]")) $("dlg").close();
 });
-$("dlg").addEventListener("close", () => { profileId = null; });
+$("dlg").addEventListener("close", () => { profileId = null; viewer = null; if ($("lb").open) $("lb").close(); });
 
 /* ---------- family tree ---------- */
 let treeFocus = null;
