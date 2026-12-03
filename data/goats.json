@@ -29,17 +29,19 @@
   },
   {
     "id": "lola",
-    "origin": true,
     "name": "Lola",
     "sex": "doe",
-    "born": "2018-03-01",
-    "approx": true,
     "status": "passed",
+    "born": "2018-03-01",
     "when": "set for slaughter in fall 2026",
-    "color": "#8a8a7a",
     "sire": null,
     "dam": null,
-    "bio": "One of the first goats on the farm. Arrived at about four years old and already pregnant. An udder infection and misshapen teats made it hard for her kids to feed."
+    "bio": "One of the first goats on the farm. Arrived at about four years old and already pregnant. An udder infection and misshapen teats made it hard for her kids to feed, she was sent for slaughter on November 30th.",
+    "approx": true,
+    "origin": true,
+    "photos": [
+      "lola.webp"
+    ]
   },
   {
     "id": "oline",
