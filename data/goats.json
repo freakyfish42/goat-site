@@ -1,16 +1,18 @@
 [
   {
     "id": "charlotte",
-    "origin": true,
     "name": "Charlotte",
     "sex": "doe",
+    "status": "herd",
     "born": "2022-03-01",
     "ear": "0004",
-    "status": "herd",
-    "color": "#7a4a22",
     "sire": null,
     "dam": null,
-    "bio": "One of the original two. Shy but friendly, and a bit of a loner who mostly keeps to herself. Classic boer coloring: dark brown head, white body."
+    "bio": "One of the original two. Shy but friendly, and a bit of a loner who mostly keeps to herself.",
+    "origin": true,
+    "photos": [
+      "charlotte.webp"
+    ]
   },
   {
     "id": "olivia",
