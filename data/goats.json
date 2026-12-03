@@ -87,17 +87,19 @@
   },
   {
     "id": "balder",
-    "origin": true,
     "name": "Balder",
     "sex": "buck",
-    "born": "2025-12-01",
-    "approx": true,
-    "ear": "60473",
     "status": "herd",
-    "color": "#9a3412",
+    "born": "2025-04-01",
+    "ear": "60473",
     "sire": null,
     "dam": null,
-    "bio": "Second-generation buck from a different bloodline, brought in to replace Alonso. Shy but not aggressive. After two generations of kids he will become a teaser buck."
+    "bio": "Second-generation buck from a different bloodline, brought in to replace Alonso. Shy but not aggressive. After two generations of kids he will become a teaser buck.",
+    "approx": true,
+    "origin": true,
+    "photos": [
+      "balder.webp"
+    ]
   },
   {
     "id": "bonita",
