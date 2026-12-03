@@ -157,14 +157,15 @@
     "id": "choco",
     "name": "Choco",
     "sex": "doe",
+    "status": "herd",
     "born": "2025-03-01",
     "ear": "5002",
-    "status": "herd",
-    "color": "#5b3317",
     "sire": "diego",
-    "sireUncertain": true,
     "dam": "olivia",
-    "bio": "Outgoing, loves attention, and fights with Stella. Fully brown like Enzo."
+    "bio": "Outgoing, loves attention, and fights with Stella on occasion. Fully brown like her brother Enzo.",
+    "photos": [
+      "choco.webp"
+    ]
   },
   {
     "id": "frost",
