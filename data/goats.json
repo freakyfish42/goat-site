@@ -131,14 +131,15 @@
     "id": "celina",
     "name": "Celina",
     "sex": "doe",
+    "status": "herd",
     "born": "2024-03-01",
     "ear": "4002",
-    "status": "herd",
-    "color": "#6b3a1a",
     "sire": "alonso",
-    "sireUncertain": true,
     "dam": "oline",
-    "bio": "Very social. Loves being petted and brings her head to yours to ask for attention. Full brown with white hooves."
+    "bio": "Very social. Loves being petted and brings her head to yours to ask for attention. Fully brown on her body with white hooves.",
+    "photos": [
+      "celina.webp"
+    ]
   },
   {
     "id": "enzo",
