@@ -171,14 +171,15 @@
     "id": "frost",
     "name": "Frost",
     "sex": "doe",
+    "status": "herd",
     "born": "2025-03-01",
     "ear": "5006",
-    "status": "herd",
-    "color": "#7a4a22",
     "sire": "diego",
-    "sireUncertain": true,
     "dam": "charlotte",
-    "bio": "Shy and timid, but extremely sweet once she trusts you. Looks like a copy of her mother. Expected to have kids in spring 2027."
+    "bio": "Shy and timid, but extremely sweet once she trusts you. Looks like a copy of her mother.",
+    "photos": [
+      "frost.webp"
+    ]
   },
   {
     "id": "stella",
