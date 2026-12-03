@@ -185,14 +185,15 @@
     "id": "stella",
     "name": "Stella",
     "sex": "doe",
+    "status": "herd",
     "born": "2025-03-01",
     "ear": "5007",
-    "status": "herd",
-    "color": "#c2410c",
     "sire": "alonso",
-    "sireUncertain": true,
     "dam": "bonita",
-    "bio": "Loves attention and gets jealous if someone pets the others. Rivals with Choco. Expected to have kids in spring 2027."
+    "bio": "Loves attention and gets jealous if someone pets the others. Rivals with Choco!",
+    "photos": [
+      "stella.webp"
+    ]
   },
   {
     "id": "alabama",
