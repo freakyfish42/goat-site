@@ -199,13 +199,14 @@
     "id": "alabama",
     "name": "Alabama",
     "sex": "doe",
-    "born": "2025-05-01",
-    "approx": true,
-    "ear": "5011",
     "status": "herd",
-    "color": "#6b3a1a",
+    "born": "2025-05-01",
+    "ear": "5011",
     "sire": "alonso",
     "dam": "celina",
-    "bio": "Outgoing, and will ram others for attention. Very close with her mom Celina."
+    "bio": "Outgoing, and will ram others for attention. Very close with her mom Celina, she has curled ears and white freckles on her face.",
+    "photos": [
+      "alabama.webp"
+    ]
   }
 ]
